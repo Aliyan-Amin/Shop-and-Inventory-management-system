@@ -23,6 +23,17 @@
     <div class="stat"><span class="k">Customers</span><span class="v">{{ customers|length }}</span><span class="s">registered</span></div>
   </section>
 
+
+    <details class="card" id="change-password">
+    <summary><strong>Change password</strong></summary>
+    <form method="post" action="/action/password">{{ t }}
+      <input name="old" type="password" placeholder="Current password" required>
+      <input name="new" type="password" placeholder="New password (8+ characters)" required>
+      <input name="confirm" type="password" placeholder="Repeat new password" required>
+      <button>Change password</button>
+    </form>
+  </details>
+  
   <!-- SALES -->
   <section class="panel" id="panel-sales">
     <div class="grid2">

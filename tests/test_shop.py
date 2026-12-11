@@ -22,6 +22,19 @@ class ServiceRules(unittest.TestCase):
         self.shop.pay(1, 100)
         self.assertEqual(self.shop.debt(1), 200)
 
+    def test_change_own_password(self):
+        self.shop.change_own_password("admin", "admin123", "newpass123", "newpass123")
+        self.assertTrue(self.shop.login("admin", "newpass123"))
+        self.assertFalse(self.shop.login("admin", "admin123"))
+
+    def test_change_own_password_bad_requests_are_rejected(self):
+        for args in (("wrong", "newpass123", "newpass123"),      # wrong current password
+                     ("admin123", "short", "short"),             # too short
+                     ("admin123", "newpass123", "different1"),   # does not match
+                     ("admin123", "admin123", "admin123")):      # same as the old one
+            self.assertRaises(ShopError, self.shop.change_own_password, "admin", *args)
+        self.assertTrue(self.shop.login("admin", "admin123"))    # nothing changed    
+
     def test_bad_requests_are_rejected(self):
         for call in (lambda: self.shop.sell(1, 11), lambda: self.shop.sell(1, -1),
                      lambda: self.shop.sell(1, 1, None, True), lambda: self.shop.pay(1, 5)):
@@ -149,6 +162,15 @@ class Pages(unittest.TestCase):
         for _ in range(5):
             self.login("nope")
         self.assertIn(b"Too many wrong attempts", self.login().data)  # even the right password waits
+    
+    def test_change_own_password_page(self):
+        self.login()
+        bad = self.post("/action/password", old="nope", new="newpass123", confirm="newpass123")
+        self.assertIn(b"Current password is wrong", bad.data)
+        ok = self.post("/action/password", old="admin123", new="newpass123", confirm="newpass123")
+        self.assertIn(b"Saved", ok.data)
+        self.assertTrue(Shop(self.path).login("admin", "newpass123"))
+
 
     def test_pages_need_login(self):
         self.assertEqual(self.client.get("/").status_code, 302)

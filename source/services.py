@@ -91,6 +91,16 @@ class Shop:
         self._write("UPDATE users SET password=? WHERE username=?",
                     (generate_password_hash(new_password), username), "Could not change password",
                     on_missing="User not found")
+        
+    def change_own_password(self, username, old, new, confirm):
+        """A logged-in user changes their own password (the old one must be right)."""
+        if not self.login(username, old or ""):
+            raise ShopError("Current password is wrong")
+        if new != confirm:
+            raise ShopError("New passwords do not match")
+        if new == old:
+            raise ShopError("New password must be different from the old one")
+        self.change_password(username, new)  # also checks the 8-character rule    
 
     # ---- products ------------------------------------------------------------------------
     def add_product(self, name, price, stock):
