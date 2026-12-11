@@ -71,6 +71,7 @@ def create_app(db_path=None):
             "payment": lambda: shop.pay(f.get("customer_id"), f.get("amount")),
             "update": lambda: shop.update_product(f.get("id"), f.get("price"), f.get("stock")),
             "delete": lambda: shop.delete_product(f.get("id")),
+            "password": lambda: shop.change_own_password(session["user"], f.get("old"), f.get("new"), f.get("confirm")),
         }
         if name not in actions:
             abort(404)
