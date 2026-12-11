@@ -1,0 +1,23 @@
+2026-12-11 15:39:36,404 WARNING SECRET_KEY is not set; using a temporary key. Set it before deploying.
+2026-12-11 15:39:36,659 WARNING The demo admin password is still in use. Run deployment/set_password.py.
+2026-12-11 15:39:36,665 INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+2026-12-11 15:39:36,665 INFO [33mPress CTRL+C to quit[0m
+2026-12-11 15:39:57,657 INFO 127.0.0.1 - - [11/Dec/2026 15:39:57] "[32mGET / HTTP/1.1[0m" 302 -
+2026-12-11 15:39:57,672 INFO 127.0.0.1 - - [11/Dec/2026 15:39:57] "GET /login HTTP/1.1" 200 -
+2026-12-11 15:39:57,717 INFO 127.0.0.1 - - [11/Dec/2026 15:39:57] "GET /static/app.css HTTP/1.1" 200 -
+2026-12-11 15:39:57,717 INFO 127.0.0.1 - - [11/Dec/2026 15:39:57] "GET /static/app.js HTTP/1.1" 200 -
+2026-12-11 15:40:05,218 INFO login ok: admin
+2026-12-11 15:40:05,219 INFO 127.0.0.1 - - [11/Dec/2026 15:40:05] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-12-11 15:40:05,241 INFO 127.0.0.1 - - [11/Dec/2026 15:40:05] "GET / HTTP/1.1" 200 -
+2026-12-11 15:40:05,262 INFO 127.0.0.1 - - [11/Dec/2026 15:40:05] "[36mGET /static/app.css HTTP/1.1[0m" 304 -
+2026-12-11 15:40:05,263 INFO 127.0.0.1 - - [11/Dec/2026 15:40:05] "[36mGET /static/app.js HTTP/1.1[0m" 304 -
+2026-12-11 15:40:28,621 INFO 127.0.0.1 - - [11/Dec/2026 15:40:28] "[32mPOST /logout HTTP/1.1[0m" 302 -
+2026-12-11 15:40:28,627 INFO 127.0.0.1 - - [11/Dec/2026 15:40:28] "GET /login HTTP/1.1" 200 -
+2026-12-11 15:40:28,648 INFO 127.0.0.1 - - [11/Dec/2026 15:40:28] "[36mGET /static/app.css HTTP/1.1[0m" 304 -
+2026-12-11 15:40:28,648 INFO 127.0.0.1 - - [11/Dec/2026 15:40:28] "[36mGET /static/app.js HTTP/1.1[0m" 304 -
+2026-12-11 15:40:48,998 INFO login ok: admin
+2026-12-11 15:40:48,999 INFO 127.0.0.1 - - [11/Dec/2026 15:40:48] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-12-11 15:40:49,004 INFO 127.0.0.1 - - [11/Dec/2026 15:40:49] "GET / HTTP/1.1" 200 -
+2026-12-11 15:40:49,027 INFO 127.0.0.1 - - [11/Dec/2026 15:40:49] "[36mGET /static/app.css HTTP/1.1[0m" 304 -
+2026-12-11 15:40:49,029 INFO 127.0.0.1 - - [11/Dec/2026 15:40:49] "[36mGET /static/app.js HTTP/1.1[0m" 304 -
