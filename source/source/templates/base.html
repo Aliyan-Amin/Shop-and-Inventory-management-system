@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop ledger</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<body class="{% block bodyclass %}{% endblock %}">
+{% block header %}{% endblock %}
+<div class="toasts" aria-live="polite">{% for m in get_flashed_messages() %}<div class="toast {{ 'ok' if m == 'Saved' else 'err' }}" role="status"><span class="ico">{{ '✓' if m == 'Saved' else '!' }}</span>{{ m }}</div>{% endfor %}</div>
+{% block body %}{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
