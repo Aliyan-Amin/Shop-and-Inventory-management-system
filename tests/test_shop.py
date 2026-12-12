@@ -1,3 +1,4 @@
+
 import sqlite3, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
@@ -33,7 +34,7 @@ class ServiceRules(unittest.TestCase):
 
     # --- boundaries and robustness of inputs ---
     def test_input_boundaries(self):
-        self.shop.sell(1, 10)  # exactly all the stock is allowed
+        self.shop.sell(1, 10)
         for bad in ("0", "abc", "", None, "1.5", "10000001", "-3"):
             self.assertRaises(ShopError, self.shop.add_product, "X", bad, 1)
         self.assertRaises(ShopError, self.shop.add_product, "X" * 81, 5, 1)
@@ -43,6 +44,31 @@ class ServiceRules(unittest.TestCase):
     def test_duplicates_give_friendly_errors(self):
         self.assertRaises(ShopError, self.shop.add_product, "Sugar", 1, 1)
         self.assertRaises(ShopError, self.shop.add_customer, "Other", "0300")
+
+    # --- Edit Customer tests ---
+    def test_edit_customer_updates_name_and_phone(self):
+        self.shop.edit_customer(1, "Ahmed", "0311")
+        row = self.shop.query("SELECT name, phone FROM customers WHERE id=1")[0]
+        self.assertEqual(tuple(row), ("Ahmed", "0311"))
+
+    def test_edit_customer_rejects_duplicate_phone(self):
+        self.shop.add_customer("Usman", "0322")
+        self.assertRaises(ShopError, self.shop.edit_customer, 1, "Ahmed", "0322")
+        row = self.shop.query("SELECT name, phone FROM customers WHERE id=1")[0]
+        self.assertEqual(tuple(row), ("Ali", "0300"))
+
+    def test_edit_customer_rejects_empty_fields(self):
+        self.assertRaises(ShopError, self.shop.edit_customer, 1, "", "0311")
+        self.assertRaises(ShopError, self.shop.edit_customer, 1, "Ahmed", "")
+
+    def test_edit_customer_missing_customer_is_error(self):
+        self.assertRaises(ShopError, self.shop.edit_customer, 999, "Ahmed", "0311")
+
+    def test_edit_customer_does_not_change_debt(self):
+        self.shop.sell(1, 3, 1, True)
+        debt_before = self.shop.debt(1)
+        self.shop.edit_customer(1, "Ahmed", "0311")
+        self.assertEqual(self.shop.debt(1), debt_before)
 
     def test_update_and_delete_missing_product_are_errors(self):  # defect D2
         self.assertRaises(ShopError, self.shop.update_product, 999, 5, 5)
@@ -62,26 +88,32 @@ class ServiceRules(unittest.TestCase):
         self.shop.sell(1, 2, 1, False)
         self.assertEqual(self.shop.debt(1), 0)
 
-    def test_two_payments_cannot_overpay(self):  # defect D1: check and insert were not one transaction
-        self.shop.sell(1, 2, 1, True)  # owes 300
+    def test_two_payments_cannot_overpay(self):  # defect D1
+        self.shop.sell(1, 2, 1, True)
         results = []
+
         def pay():
             try:
-                self.shop.pay(1, 200); results.append("ok")
+                self.shop.pay(1, 200)
+                results.append("ok")
             except ShopError:
                 results.append("refused")
+
         threads = [threading.Thread(target=pay) for _ in range(2)]
-        [t.start() for t in threads]; [t.join() for t in threads]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
         self.assertEqual(sorted(results), ["ok", "refused"])
         self.assertEqual(self.shop.debt(1), 100)
 
-    def test_locked_database_is_retried_then_reported(self):  # fault tolerance
+    def test_locked_database_is_retried_then_reported(self):
         calls = []
+
         def flaky(db):
             calls.append(1)
             if len(calls) < 3:
                 raise sqlite3.OperationalError("database is locked")
             return "done"
+
         with mock.patch("time.sleep"):
             self.assertEqual(self.shop._transaction(flaky), "done")
             calls.clear()
@@ -106,7 +138,8 @@ class Security(unittest.TestCase):
         now = [0]
         t = LoginThrottle(limit=3, lock_seconds=60, clock=lambda: now[0])
         for _ in range(3):
-            self.assertFalse(t.blocked("a")); t.failed("a")
+            self.assertFalse(t.blocked("a"))
+            t.failed("a")
         self.assertTrue(t.blocked("a"))
         self.assertFalse(t.blocked("b"))
         now[0] = 61
@@ -131,8 +164,11 @@ class Pages(unittest.TestCase):
             return s["token"]
 
     def login(self, password="admin123"):
-        return self.client.post("/login", data={"username": "admin", "password": password,
-                                                "token": self.token()}, follow_redirects=True)
+        return self.client.post("/login", data={
+            "username": "admin",
+            "password": password,
+            "token": self.token()
+        }, follow_redirects=True)
 
     def post(self, url, **data):
         with self.client.session_transaction() as s:
@@ -148,7 +184,7 @@ class Pages(unittest.TestCase):
     def test_login_is_throttled(self):
         for _ in range(5):
             self.login("nope")
-        self.assertIn(b"Too many wrong attempts", self.login().data)  # even the right password waits
+        self.assertIn(b"Too many wrong attempts", self.login().data)
 
     def test_pages_need_login(self):
         self.assertEqual(self.client.get("/").status_code, 302)
@@ -176,14 +212,35 @@ class Pages(unittest.TestCase):
 
     def test_garbage_form_values_never_crash(self):
         self.login()
-        for payload in ({"product_id": "abc", "qty": "x"}, {"product_id": "1", "qty": "1", "customer_id": "zzz", "credit": "on"}):
+        for payload in (
+            {"product_id": "abc", "qty": "x"},
+            {"product_id": "1", "qty": "1", "customer_id": "zzz", "credit": "on"}
+        ):
             self.assertEqual(self.post("/action/sale", **payload).status_code, 200)
 
     def test_user_sees_friendly_messages(self):
         self.login()
-        self.assertIn(b"Price must be a whole number", self.post("/action/product", name="A", price="x", stock="1").data)
-        self.assertIn(b"Saved", self.post("/action/product", name="A", price="5", stock="1").data)
-        self.assertIn(b"Product not found", self.post("/action/delete", id="999").data)
+        self.assertIn(b"Price must be a whole number",
+                      self.post("/action/product", name="A", price="x", stock="1").data)
+        self.assertIn(b"Saved",
+                      self.post("/action/product", name="A", price="5", stock="1").data)
+        self.assertIn(b"Product not found",
+                      self.post("/action/delete", id="999").data)
+
+    # --- Edit Customer web route test ---
+    def test_edit_customer_route_with_token(self):
+        self.login()
+        self.post("/action/customer", name="Ali", phone="0300")
+
+        page = self.post(
+            "/action/editcustomer",
+            id="1",
+            name="Ahmed",
+            phone="0311"
+        )
+
+        self.assertIn(b"Ahmed", page.data)
+        self.assertIn(b"0311", page.data)
 
     def test_unexpected_error_is_hidden_and_logged(self):
         self.login()

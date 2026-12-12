@@ -112,6 +112,14 @@ class Shop:
         self._write("INSERT INTO customers(name,phone) VALUES(?,?)",
                     (required(name, "Name"), required(phone, "Phone")),
                     "This phone number is already registered")
+    def edit_customer(self, customer_id, name, phone):
+        self._write(
+            "UPDATE customers SET name=?, phone=? WHERE id=?",
+            (required(name, "Name"), required(phone, "Phone"), customer_id),
+            "This phone number is already registered",
+            on_missing="Customer not found"
+        )
+
 
     def sell(self, product_id, qty, customer_id=None, on_credit=False):
         qty = positive(qty, "Quantity")

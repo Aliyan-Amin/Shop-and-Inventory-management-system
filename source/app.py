@@ -67,6 +67,7 @@ def create_app(db_path=None):
         actions = {
             "product": lambda: shop.add_product(f.get("name"), f.get("price"), f.get("stock")),
             "customer": lambda: shop.add_customer(f.get("name"), f.get("phone")),
+            "editcustomer": lambda: shop.edit_customer(f.get("id"), f.get("name"), f.get("phone")),
             "sale": lambda: shop.sell(f.get("product_id"), f.get("qty"), f.get("customer_id"), "credit" in f),
             "payment": lambda: shop.pay(f.get("customer_id"), f.get("amount")),
             "update": lambda: shop.update_product(f.get("id"), f.get("price"), f.get("stock")),
