@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% set t %}<input type="hidden" name="token" value="{{ session.token }}">{% endset %}
 {% set owed = namespace(total=0, count=0) %}{% for c in customers %}{% if c.due %}{% set owed.total = owed.total + c.due %}{% set owed.count = owed.count + 1 %}{% endif %}{% endfor %}
@@ -105,6 +106,15 @@
         <div class="row" data-search="{{ c.name|lower }} {{ c.phone }}" data-due="{{ c.due }}">
           <span class="avatar">{{ c.name[:1]|upper }}</span>
           <div class="grow"><strong>{{ c.name }}</strong><br><span class="muted sm">{{ c.phone }}</span></div>
+
+          <!-- EDIT CUSTOMER FORM -->
+          <form method="post" action="/action/editcustomer" class="addrow">{{ t }}
+            <input type="hidden" name="id" value="{{ c.id }}">
+            <input name="name" value="{{ c.name }}" placeholder="Customer name" required>
+            <input name="phone" value="{{ c.phone }}" placeholder="Phone" required>
+            <button class="primary sm">Update</button>
+          </form>
+
           {% if c.due %}<span class="badge bad big">Owes Rs {{ c.due }}</span>
             <button class="primary sm" data-pay data-id="{{ c.id }}" data-name="{{ c.name }}" data-due="{{ c.due }}">Record payment</button>
           {% else %}<span class="badge ok big">Settled</span>{% endif %}
